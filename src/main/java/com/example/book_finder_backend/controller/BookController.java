@@ -7,6 +7,8 @@ import com.example.book_finder_backend.service.BookService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
 
 @RestController
@@ -24,9 +26,10 @@ public class BookController {
         return bookService.getAllBooks();
     }
 
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Book addBook(@RequestBody CreateBookRequest request) {
+    public Book addBook(@Valid @RequestBody CreateBookRequest request) {
         return bookService.addBook(
                 request.title(),
                 request.author()
