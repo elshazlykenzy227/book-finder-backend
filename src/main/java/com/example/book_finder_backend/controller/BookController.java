@@ -1,14 +1,16 @@
-
 package com.example.book_finder_backend.controller;
 
+import com.example.book_finder_backend.dto.CreateBookRequest;
 import com.example.book_finder_backend.model.Book;
 import com.example.book_finder_backend.service.BookService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/books")
 public class BookController {
 
     private final BookService bookService;
@@ -17,8 +19,17 @@ public class BookController {
         this.bookService = bookService;
     }
 
-    @GetMapping("/api/books")
+    @GetMapping
     public List<Book> getBooks() {
         return bookService.getAllBooks();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book addBook(@RequestBody CreateBookRequest request) {
+        return bookService.addBook(
+                request.title(),
+                request.author()
+        );
     }
 }
