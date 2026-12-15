@@ -2,6 +2,9 @@
 package com.example.book_finder_backend.service;
 
 import com.example.book_finder_backend.model.Book;
+import com.example.book_finder_backend.entity.BookEntity;
+import com.example.book_finder_backend.repository.BookRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -10,20 +13,39 @@ import java.util.List;
 @Service
 public class BookService {
 
-    private final List<Book> books = new ArrayList<>(List.of(
-            new Book(1L, "The Great Gatsby", "F. Scott Fitzgerald"),
-            new Book(2L, "Little Women", "Louisa May Alcott")
-    ));
+    private final BookRepository bookRepository;
 
-    private long nextId = 3L;
+    public BookService(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
+    }
 
     public List<Book> getAllBooks() {
-        return List.copyOf(books);
+
+        List<BookEntity> savedBooks = bookRepository.findAll();
+
+        List<Book> books = new ArrayList<>();
+
+        for (BookEntity savedBook : savedBooks) {
+            books.add(new Book(
+                    savedBook.getId(),
+                    savedBook.getTitle(),
+                    savedBook.getAuthor()
+            ));
+        }
+
+        return books;
     }
 
     public Book addBook(String title, String author) {
-        Book newBook = new Book(nextId++, title, author);
-        books.add(newBook);
-        return newBook;
+
+        BookEntity newBook = new BookEntity(title, author);
+
+        BookEntity savedBook = bookRepository.save(newBook);
+
+        return new Book(
+                savedBook.getId(),
+                savedBook.getTitle(),
+                savedBook.getAuthor()
+        );
     }
 }
