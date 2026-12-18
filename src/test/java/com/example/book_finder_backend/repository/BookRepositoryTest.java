@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Sort;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,4 +46,38 @@ class BookRepositoryTest {
         assertEquals("The Hobbit", foundBook.getTitle());
         assertEquals("J. R. R. Tolkien", foundBook.getAuthor());
     }
+
+
+    @Test
+    void findsBooksByAuthorIgnoringCase() {
+
+        // Add two books with different authors
+        BookEntity book1 = new BookEntity(
+                "Harry Potter",
+                "J. K. Rowling"
+        );
+
+        BookEntity book2 = new BookEntity(
+                "The Hobbit",
+                "J. R. R. Tolkien"
+        );
+
+        // Save both books to our test database
+        bookRepository.saveAndFlush(book1);
+        bookRepository.saveAndFlush(book2);
+
+        // Search using lowercase letters
+        List<BookEntity> results =
+                bookRepository.findByAuthorIgnoreCase(
+                        "j. k. rowling",
+                        Sort.by("title").ascending()
+                );
+
+        // Check that exactly one book was returned
+        assertEquals(1, results.size());
+
+        // Check that the correct book was returned
+        assertEquals("Harry Potter", results.get(0).getTitle());
+    }
+
 }
