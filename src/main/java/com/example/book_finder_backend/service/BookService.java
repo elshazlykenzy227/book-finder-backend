@@ -2,6 +2,7 @@
 package com.example.book_finder_backend.service;
 
 import com.example.book_finder_backend.model.Book;
+import org.springframework.data.domain.Sort;
 import com.example.book_finder_backend.entity.BookEntity;
 import com.example.book_finder_backend.repository.BookRepository;
 
@@ -21,7 +22,10 @@ public class BookService {
 
     public List<Book> getAllBooks() {
 
-        List<BookEntity> savedBooks = bookRepository.findAll();
+        List<BookEntity> savedBooks = bookRepository.findAll(
+                Sort.by("title").ascending()
+        );
+
 
         List<Book> books = new ArrayList<>();
 
