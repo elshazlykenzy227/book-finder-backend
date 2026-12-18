@@ -20,13 +20,26 @@ public class BookService {
         this.bookRepository = bookRepository;
     }
 
-    public List<Book> getAllBooks() {
 
-        List<BookEntity> savedBooks = bookRepository.findAll(
-                Sort.by("title").ascending()
-        );
+    public List<Book> getAllBooks(String author) {
 
+        // Sort all results alphabetically by title
+        Sort sort = Sort.by("title").ascending();
 
+        List<BookEntity> savedBooks;
+
+        // If an author was provided, filter by author
+        if (author != null && !author.isBlank()) {
+            savedBooks = bookRepository.findByAuthorIgnoreCase(
+                    author.trim(),
+                    sort
+            );
+        } else {
+            // Otherwise, retrieve every book
+            savedBooks = bookRepository.findAll(sort);
+        }
+
+        // Convert database entities into regular Book objects
         List<Book> books = new ArrayList<>();
 
         for (BookEntity savedBook : savedBooks) {
@@ -39,6 +52,7 @@ public class BookService {
 
         return books;
     }
+
 
     public Book addBook(String title, String author) {
 

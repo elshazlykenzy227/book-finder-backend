@@ -32,10 +32,14 @@ public class BookController {
         this.openLibraryService = openLibraryService;
     }
 
+
     @GetMapping
-    public List<Book> getBooks() {
-        return bookService.getAllBooks();
+    public List<Book> getBooks(
+            @RequestParam(required = false) String author
+    ) {
+        return bookService.getAllBooks(author);
     }
+
 
 
     @GetMapping("/search")
